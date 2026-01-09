@@ -1,0 +1,47 @@
+{
+  "name": "crosspost-cli",
+  "version": "0.1.0",
+  "description": "Cross-post your blog content from Hashnode to Dev.to and LinkedIn",
+  "main": "dist/index.js",
+  "bin": {
+    "crosspost": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "ts-node src/index.ts",
+    "start": "node dist/index.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "lint": "eslint src --ext .ts",
+    "format": "prettier --write \"src/**/*.ts\""
+  },
+  "keywords": [
+    "hashnode",
+    "devto",
+    "linkedin",
+    "cross-post",
+    "blog",
+    "cli"
+  ],
+  "author": "Chigozirim Eke",
+  "license": "MIT",
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "chalk": "^4.1.2",
+    "cli-table3": "^0.6.5",
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5",
+    "graphql-request": "^7.1.0",
+    "ora": "^5.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "prisma": "^5.22.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

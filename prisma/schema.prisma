@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Supported platforms for cross-posting
+enum PlatformName {
+  hashnode
+  devto
+  linkedin
+}
+
+// Publication status
+enum PublicationStatus {
+  pending
+  published
+  failed
+}
+
+// Platform configuration and credentials
+model Platform {
+  id            Int            @id @default(autoincrement())
+  name          PlatformName   @unique
+  apiKey        String?        @map("api_key")
+  apiSecret     String?        @map("api_secret")
+  userId        String?        @map("user_id")
+  publicationId String?        @map("publication_id")
+  host          String?        // For Hashnode publication host
+  isActive      Boolean        @default(true) @map("is_active")
+  configuredAt  DateTime?      @map("configured_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
+
+  publications  Publication[]
+
+  @@map("platforms")
+}
+
+// Posts pulled from source platform (Hashnode)
+model Post {
+  id              Int           @id @default(autoincrement())
+  sourcePlatform  PlatformName  @map("source_platform")
+  sourceId        String        @map("source_id")
+  sourceUrl       String        @map("source_url")
+  slug            String
+  title           String
+  content         String        // Markdown content
+  excerpt         String?       // Brief/subtitle
+  coverImageUrl   String?       @map("cover_image_url")
+  tags            String[]      // Array of tag names
+  publishedAt     DateTime?     @map("published_at")
+  pulledAt        DateTime      @default(now()) @map("pulled_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+
+  publications    Publication[]
+
+  @@unique([sourcePlatform, sourceId])
+  @@index([slug])
+  @@map("posts")
+}
+
+// Track where each post has been published
+model Publication {
+  id            Int               @id @default(autoincrement())
+  postId        Int               @map("post_id")
+  platformId    Int               @map("platform_id")
+  externalId    String?           @map("external_id")
+  externalUrl   String?           @map("external_url")
+  status        PublicationStatus @default(pending)
+  errorMessage  String?           @map("error_message")
+  publishedAt   DateTime?         @map("published_at")
+  createdAt     DateTime          @default(now()) @map("created_at")
+  updatedAt     DateTime          @updatedAt @map("updated_at")
+
+  post          Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
+  platform      Platform          @relation(fields: [platformId], references: [id], onDelete: Cascade)
+
+  @@unique([postId, platformId])
+  @@index([postId])
+  @@index([platformId])
+  @@index([status])
+  @@map("publications")
+}
